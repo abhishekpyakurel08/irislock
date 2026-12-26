@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local configuration and biometric data
+.env
+config.toml
+data/
+models/*.onnx
+models/*.task
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
