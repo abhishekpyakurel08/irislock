@@ -6,7 +6,7 @@ and explicit about security limitations.
 ## Development
 
 1. Use Python 3.10 or newer and create a virtual environment.
-2. Install the project with `python -m pip install -e ".[dev,cli,vision]"`.
+2. Install the project with `python -m pip install -e ".[dev,vision]"`.
 3. Run the relevant tests with `python -m pytest`.
 4. Keep biometric processing, authentication, and any future PAM integration
    separated. Never introduce code that stores Linux account passwords or
