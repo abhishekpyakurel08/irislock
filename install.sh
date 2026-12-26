@@ -250,6 +250,6 @@ if [[ "$INSTALL_USER" == root ]]; then
 else
     info "Application data is owned by ${INSTALL_USER}."
 fi
-info "Run 'irislock' to view the current CLI status."
-warn "This Phase 1 build does not yet implement setup, camera, enrollment, or authentication commands."
+info "Available commands: irislock setup, camera, enroll, test, users, remove-user, config, status."
+warn "Face matching is experimental, has no liveness detection, and is not Linux authentication."
 info "Linux password authentication and PAM configuration were not modified."

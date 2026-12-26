@@ -3,13 +3,14 @@
 **Open-Source Biometric Authentication for Linux**
 
 IrisLock is an early-stage Linux application project for webcam-based face
-recognition, with separate eye-landmark tracking. Face recognition and eye
-tracking are distinct features; ordinary webcams do **not** provide the
-specialized imaging needed for actual iris recognition.
+recognition. Eye-landmark tracking and actual iris recognition are not
+implemented in this prototype. Face recognition and iris recognition are
+distinct capabilities; ordinary webcams do **not** provide the specialized
+imaging needed for actual iris recognition.
 
-> **Development status:** Phase 1 (package foundation). No biometric
-> recognition or Linux authentication integration is implemented yet. Do not
-> use this version to authenticate users or to modify system login settings.
+> **Development status:** Experimental standalone face-recognition prototype.
+> It is not a Linux login method: there is no liveness detection, security
+> audit, or PAM integration. Do not rely on it to authenticate users.
 
 ## Development setup
 
@@ -44,19 +45,40 @@ separately before deleting `/var/lib/irislock` and `/etc/irislock`. If there is
 no interactive terminal, both are preserved. Shared operating-system packages
 are not removed. Neither script modifies PAM or Linux password authentication.
 
-Once the biometric features are implemented, the intended commands are:
+After installation, run these commands as your normal desktop user (not with
+`sudo`):
 
 ```bash
-irislock
 irislock setup
 irislock camera
-irislock enroll
-irislock test
+irislock enroll alice
+irislock test --timeout 15
+irislock users
+irislock config --threshold 75
+irislock remove-user alice
 ```
 
-**In the current Phase 1 build, only `irislock` and `irislock --version` are
-available.** Setup, camera, enrollment, and recognition commands are not
-implemented yet.
+`setup` probes the camera and saves a per-user setting. `camera` tests camera
+devices and reads frames without saving them. `enroll` requires explicit
+consent, captures 3-30 face samples in memory, and stores an LBPH template.
+Re-enrolling a username asks before replacing its template. `test` checks a
+live face against enrolled templates for up to 15 seconds by default; faces
+above the configured distance threshold are reported as unknown. `users` lists
+enrollment metadata, `config` shows or updates local settings, and
+`remove-user` asks before deleting a template.
+
+Use `irislock setup --device /dev/video0` or
+`irislock camera --device /dev/video0` to select/test a specific camera. If
+camera access is denied, add your account to the Linux `video` group and log
+out and back in.
+
+The prototype uses OpenCV's Haar frontal-face detector and LBPH recognizer.
+It is sensitive to camera quality, lighting, pose, and threshold selection.
+Templates are unencrypted LBPH model data in SQLite, protected by owner-only
+directory/file permissions; this is not protection against compromise of the
+owning account. Webcam frames are held in memory and not retained as recordings.
+There is no presentation-attack/liveness detection, and the recognition test
+does not grant OS access or replace password authentication.
 
 For package development rather than system installation:
 
@@ -72,12 +94,20 @@ The editable install makes changes to the checkout available immediately.
 The `dev` extra installs test and build tools, and `vision` installs the
 computer-vision dependencies.
 
-## Current package foundation
+If you already installed an earlier IrisLock build under `/opt`, remove that
+application first with `sudo ./uninstall.sh` (answer **no** to preserve
+configuration and data), then run the installer again. For an existing
+`/var/lib/irislock`, the installer requires it to be owned by the invoking user
+and have no group/other permissions.
 
-- PyPA `pyproject.toml` packaging metadata and optional dependency groups.
-- Per-user configuration and data directory resolution following XDG Base
-  Directory conventions. Resolving a path does not create it.
-- Pytest coverage for XDG path handling.
+## Implemented functionality
+
+- PyPA packaging, Typer CLI, per-user XDG configuration, and camera selection.
+- OpenCV webcam probing, Haar face detection, and LBPH face-template enrollment
+  and matching.
+- Private SQLite template storage and explicit unknown-user rejection.
+- Pytest coverage for camera errors, enrollment, storage permissions, and
+  recognition failures.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and
 [SECURITY.md](SECURITY.md) for the current security boundary.

@@ -12,5 +12,6 @@ and explicit about security limitations.
    separated. Never introduce code that stores Linux account passwords or
    removes password authentication.
 
-Before proposing authentication or liveness behavior, include tests for the
-failure cases and document what the implementation does not protect against.
+IrisLock's current face matcher is experimental and has no liveness detection.
+Do not describe it as secure authentication. Include failure-case tests and
+document limitations when changing biometric behavior.
